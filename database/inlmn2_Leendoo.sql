@@ -88,3 +88,27 @@ where id = 1;
 commit;
 select * from owner;
 select * from pet;
+
+-- Task 9: Normalize species
+CREATE TABLE species (
+                         id INT PRIMARY KEY AUTO_INCREMENT,
+                         name VARCHAR(50) NOT NULL UNIQUE
+);
+
+INSERT INTO species (name)
+SELECT DISTINCT species FROM pet;
+
+ALTER TABLE pet ADD COLUMN species_id INT;
+
+UPDATE pet
+    JOIN species ON pet.species = species.name
+SET pet.species_id = species.id;
+
+ALTER TABLE pet
+    ADD FOREIGN KEY (species_id) REFERENCES species(id);
+
+ALTER TABLE pet DROP COLUMN species;
+
+-- Verify the result
+SELECT * FROM species;
+SELECT * FROM pet;
